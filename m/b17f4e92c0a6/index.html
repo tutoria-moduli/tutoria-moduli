@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F4F1EC">
+<title>Facciamo conoscenza</title>
+<style>
+:root{--sabbia:#F4F1EC;--nero:#1A1A1A;--arancio:#F26B1D;--arancio-scuro:#C4500F;--bianco:#fff;--linea:#CFC8BC;--muto:#5E5850;
+--font:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{background:var(--sabbia);margin:0}
+body{color:var(--nero);font:16px/1.55 var(--font);padding:0 max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
+.wrap{max-width:620px;margin:0 auto}
+header{padding-top:18px}
+header img{height:34px;display:block}
+.passo{margin:26px 0 0;font-size:14px;color:var(--muto);font-weight:600}
+.linea{height:3px;background:var(--linea);margin:8px 0 0}
+.linea i{display:block;height:100%;background:var(--nero);width:0}
+h1,h2{font-weight:800;line-height:1.12;margin:22px 0 10px;text-wrap:balance;outline:none}
+h1{font-size:clamp(32px,9vw,46px)}
+h2{font-size:clamp(24px,6.5vw,30px)}
+em{font-style:italic;color:var(--arancio-scuro)}
+.intro{margin:0 0 16px;font-size:17px}
+.hint{color:var(--muto);font-size:14px;margin:0 0 14px}
+.prova{background:var(--nero);color:var(--bianco);padding:16px 18px;margin:20px 0}
+.prova h3{margin:0 0 8px;font-size:18px}
+.prova p{margin:0 0 8px;font-size:14px}
+.prova a,.prova summary{color:var(--arancio);cursor:pointer}
+.prova details p{color:#ddd}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;font-weight:700;font-size:20px;line-height:1.3;margin:0 0 6px}
+.opts{margin-top:10px;border-top:1.5px solid var(--nero)}
+.opt{display:block;position:relative;border-bottom:1.5px solid var(--linea)}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:flex;gap:14px;align-items:center;min-height:54px;padding:12px 6px;font-size:16px}
+.opt span::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--nero);background:var(--bianco)}
+.opt.r span::before{border-radius:50%}
+.opt input:checked+span{background:var(--nero);color:var(--bianco);font-weight:600}
+.opt input:checked+span::before{background:var(--arancio);border-color:var(--arancio);box-shadow:inset 0 0 0 4px var(--nero)}
+.opt input:focus-visible+span{outline:3px solid var(--arancio);outline-offset:-3px}
+label.f{display:block;font-weight:700;margin:20px 0 0}
+input[type=text],input[type=tel],input[type=email],textarea{width:100%;font:inherit;font-size:16px;color:var(--nero);background:var(--bianco);border:0;border-bottom:2px solid var(--nero);border-radius:0;padding:13px 10px;margin-top:6px}
+input:focus,textarea:focus{outline:3px solid var(--arancio);outline-offset:0}
+textarea{min-height:120px;resize:vertical}
+.altro{margin-top:6px}
+.nav{display:flex;gap:10px;margin-top:28px}
+.btn{flex:1;min-height:54px;font:700 17px var(--font);border:2px solid var(--nero);border-radius:2px;background:var(--bianco);color:var(--nero);cursor:pointer;padding:10px 16px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.btn.p{background:var(--arancio);border-color:var(--arancio);color:var(--nero)}
+.btn.back{flex:0 0 auto;border-color:var(--linea);color:var(--muto);font-weight:600}
+.btn:focus-visible{outline:3px solid var(--nero);outline-offset:3px}
+.btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.chk{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--nero)}
+.err{color:var(--arancio-scuro);font-weight:700;font-size:15px;min-height:22px;margin-top:10px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bianco);border-left:4px solid var(--nero);padding:12px 14px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:240px;overflow:auto;margin:12px 0 18px}
+ol.pass{padding-left:22px;margin:0 0 18px}ol.pass li{margin:0 0 8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.note{font-size:14px;color:var(--muto)}
+noscript p{padding:20px;font-size:17px}
+</style></head><body>
+<div class="wrap">
+<header><img alt="TutoriA" src="logo.svg"></header>
+<noscript><p>Questa pagina ha bisogno di JavaScript per funzionare. Riprova da un altro browser oppure scrivici a damiano.caglio@gmail.com.</p></noscript>
+<main id="app"></main>
+</div>
+<script>
+"use strict";
+var EMAIL="damiano.caglio@gmail.com";
+var A={};
+var cur=0, started=false, sentStep=false;
+var canale=(new URLSearchParams(location.search).get("c")||"").replace(/[^a-z0-9_-]/gi,"").slice(0,20);
+function has(k,v){var a=A[k];return Array.isArray(a)?a.indexOf(v)>-1:a===v}
+function any(k,vs){return vs.some(function(v){return has(k,v)})}
+var BLK=["","Cominciamo da te","La tua settimana","Dove tieni le tue cose","I tuoi strumenti","Le tue offerte","Per finire"];
+var BINTRO={
+1:"Ogni azienda lavora a modo suo, e noi non vogliamo darti una soluzione uguale per tutti. Con queste domande costruiamo qualcosa su misura per te. Bastano pochi minuti.",
+2:"Raccontaci come passa una tua settimana normale. Ci serve per capire dove si perde tempo e dove possiamo darti una mano.",
+3:"Ognuno tiene le sue cose a modo suo, ed è giusto così. Raccontaci come fai tu.",
+4:"Telefono, computer, programmi: usi quello che ti torna comodo. Dicci cosa usi, partiamo da lì.",
+5:"Preparare un'offerta richiede sempre un po' di lavoro. Dicci dove ti si ferma il tempo.",
+6:"Ultimo passo. Poi ci mettiamo d'accordo per l'incontro da te."};
+var CARTE=["Preventivi e offerte","Ricerca di documenti o file che non si trovano","Mail e messaggi ai clienti","Ordini ai fornitori","Lavori in corso","Solleciti di pagamento","Documenti, relazioni e pratiche","Conti e fatture","Presentazioni o cataloghi da mandare ai clienti","Sito, social o promozioni"];
+var EXTRA=[["Prodotti che rivendo",["Listini e prezzi","Magazzino"]],["Lavori o servizi che facciamo noi",["Squadre e cantieri"]],["Progettazione o consulenza",["Incarichi e pratiche in corso","Disegni, relazioni e documenti da consegnare"]],["Posa o installazione",["Appuntamenti e sopralluoghi","Materiali da ordinare per il lavoro"]],["Manutenzione e assistenza",["Interventi programmati","Chiamate urgenti e richieste dei clienti"]]];
+function carte(){var c=CARTE.slice();EXTRA.forEach(function(e){if(has("q2",e[0]))e[1].forEach(function(x){if(c.length<12)c.push(x)})});return c}
+var NO="Non c'è";
+function steps(){
+var s=[];
+function S(o){s.push(o)}
+S({id:"intro",blk:0,type:"intro"});
+S({id:"anag",blk:1,type:"anag"});
+S({id:"q1",blk:1,type:"single",key:"q1",short:"Persone",title:"Quante persone lavorano con te, titolare compreso?",opts:["Solo io","Da 2 a 5","Da 6 a 10","Più di 10"]});
+S({id:"q2",blk:1,type:"multi",key:"q2",short:"Cosa offri",title:"Cosa offri ai tuoi clienti?",hint:"Puoi scegliere più risposte.",opts:["Prodotti che rivendo","Lavori o servizi che facciamo noi","Progettazione o consulenza","Posa o installazione","Manutenzione e assistenza"],altro:true});
+S({id:"q3",blk:1,type:"multi",key:"q3",short:"Clienti",title:"Chi sono i tuoi clienti?",hint:"Puoi scegliere più risposte.",opts:["Famiglie e privati","Imprese e aziende","Studi e professionisti","Enti pubblici","Rivenditori e distributori","Clienti all'estero"],altro:true});
+var solo=has("q1","Solo io");
+var terzo=solo?"Se ne occupa un esterno (per es. il commercialista)":"Se ne occupa un collega";
+carte().forEach(function(n,i){S({id:"c"+i,blk:2,type:"single",key:"c_"+n,short:n,title:n,hint:"Nella tua settimana normale.",opts:["Me ne occupo io",terzo,NO],carta:true})});
+var pes=carte().filter(function(n){var v=A["c_"+n];return v&&v!==NO});
+if(pes.length)S({id:"pesa",blk:2,type:"multi",key:"pesa",short:"Pesano di più",title:"Quali di queste attività ti pesano di più?",hint:"Puoi scegliere più risposte.",opts:pes});
+S({id:"una",blk:2,type:"text",key:"una",short:"Da togliere",title:"Se potessi togliere una sola cosa dalla tua settimana, quale sarebbe?",hint:"Per esempio: le offerte la sera dopo cena. Puoi dettare col microfono della tastiera. Senza nomi di persone.",opt:true});
+S({id:"dove",blk:3,type:"multi",key:"dove",short:"Dove tieni le info",title:"Dove trovi le informazioni che ti servono ogni giorno (clienti, prezzi, ordini)?",hint:"Puoi scegliere più risposte.",opts:["In un programma gestionale","Nel programma di fatturazione","In fogli Excel","In cartelle sul computer","Nelle mail","Sul telefono (WhatsApp, rubrica, foto)","Su carta","Nella mia testa"],altro:true});
+if(any("dove",["In un programma gestionale","Nel programma di fatturazione"]))S({id:"gest",blk:3,type:"text",key:"gest",short:"Programma",title:"Come si chiama il programma?",hint:"Una riga. Se ne usi più di uno, scrivili tutti.",line:true,opt:true});
+if(A.q1&&!solo)S({id:"comune",blk:3,type:"single",key:"comune",short:"File in comune",title:"I file che usate in più persone dove stanno?",opts:["Su un disco in ufficio","Su Drive, OneDrive o Dropbox","Ognuno sul suo computer","Nelle mail"]});
+S({id:"carta",blk:3,type:"single",key:"carta",short:"Documenti su carta",title:"Hai documenti vecchi (fatture, preventivi, contratti) tenuti su carta?",opts:["Sì, tanti","Sì, qualcuno","No"]});
+if(has("carta","Sì, tanti")||has("carta","Sì, qualcuno")){
+S({id:"anni",blk:3,type:"single",key:"anni",short:"Anni di carta",title:"Più o meno quanti anni di documenti?",opts:["Meno di 5","Da 5 a 15","Più di 15","Non so"]});
+S({id:"scan",blk:3,type:"single",key:"scan",short:"Scansioni utili",title:"Se li scansionassi tutti, ti piacerebbe ritrovarne il contenuto in un attimo, anche anni dopo?",opts:["Sì","Forse","No"]});}
+S({id:"str",blk:4,type:"multi",key:"str",short:"Strumenti",title:"Quali strumenti usi per lavorare?",hint:"Puoi scegliere più risposte.",opts:["Telefono","Computer fisso","Portatile","Tablet","WhatsApp","Excel","Word o PowerPoint","Programma di gestione o fatturazione","Gmail o Outlook","Drive, OneDrive o Dropbox"],altro:true});
+if(!any("str",["Computer fisso","Portatile","Tablet"]))S({id:"pc",blk:4,type:"single",key:"pc",short:"Computer",title:"Hai un computer su cui lavori, in azienda o a casa?",opts:["Sì","Solo il portatile","No"]});
+S({id:"ia",blk:4,type:"single",key:"ia",short:"IA",title:"Usi già l'intelligenza artificiale per lavorare?",opts:["Sì, spesso","L'ho provata","No, mai provata","No, non posso: regole della mia azienda o dei miei clienti"]});
+S({id:"dec",blk:4,type:"single",key:"dec",short:"Chi decide",title:"Le scelte sugli strumenti di lavoro le prendi tu?",opts:["Da solo","Con un socio o un familiare","Con il commercialista o altri","Le prende un altro: compilo io per lui o per lei"]});
+if(has("c_Preventivi e offerte","Me ne occupo io")||(A["c_Preventivi e offerte"]&&A["c_Preventivi e offerte"]!==NO&&A["c_Preventivi e offerte"]!=="Me ne occupo io")){
+S({id:"off",blk:5,type:"multi",key:"off",short:"Offerte",title:"Quando prepari un'offerta, cosa ti porta via più tempo?",hint:"Puoi scegliere più risposte.",opts:["Trovare i prezzi e i dati che mi servono","Fare i conti","Scrivere e impaginare il documento","Rispondere nei tempi che il cliente si aspetta","Ricordarmi cosa avevo proposto ad altri","Niente di particolare"],altro:true});
+S({id:"vol",blk:5,type:"single",key:"vol",short:"Offerte al mese",title:"Più o meno quante offerte prepari in un mese?",opts:["Meno di 10","Da 10 a 30","Più di 30","Non so"]});}
+S({id:"tempo",blk:6,type:"single",key:"tempo",short:"Tempo disponibile",title:"Se ci fosse un modo per liberarti da una parte di queste attività, quanto tempo saresti disposto a dedicarci perché funzioni?",opts:["Mezz'ora a settimana","Un'ora a settimana","Qualche ora all'inizio, poi quasi niente","Non saprei"]});
+S({id:"cont",blk:6,type:"contatto"});
+S({id:"invio",blk:7,type:"invio"});
+S({id:"fine",blk:8,type:"fine"});
+return s;}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var app=document.getElementById("app");
+function render(){
+var S=steps();
+if(cur>=S.length)cur=S.length-1;
+var s=S[cur], html="";
+var blks=[];S.forEach(function(x){if(x.blk>=1&&x.blk<=6&&blks.indexOf(x.blk)<0)blks.push(x.blk)});
+if(blks.indexOf(5)<0&&!A["c_Preventivi e offerte"]&&s.blk<5){blks.splice(blks.indexOf(6),0,5)}
+if(s.blk>=1&&s.blk<=6){
+var pos=blks.indexOf(s.blk)+1;
+html+='<p class="passo">Passo '+pos+' di '+blks.length+' · '+esc(BLK[s.blk])+'</p><div class="linea"><i style="width:'+Math.round(100*S.indexOf(s)/S.length)+'%"></i></div>';
+}
+var first=cur>0&&S[cur-1].blk!==s.blk;
+var T=s.type;
+if(T==="intro"){
+html+='<h1 id="t" tabindex="-1">Facciamo <em>conoscenza</em></h1><p class="intro">Ti facciamo qualche domanda sul tuo lavoro. Poi ti diciamo dove possiamo darti una mano a liberare tempo, con strumenti moderni e intelligenza artificiale.</p>'
++'<div class="prova"><h3>Questa è una prova</h3><p>Stiamo provando questo modulo con poche persone che conosciamo. Le risposte ci servono solo per migliorarlo e per prepararti un incontro. Le cancelliamo entro 30 giorni dal test.</p>'
++'<p>Le riceve Damiano Caglio, Mattia Banche ed Edoardo Filippelli, a titolo personale, alla mail '+EMAIL+'.</p>'
++'<p>Per preparare l\'incontro leggiamo le risposte con uno strumento di intelligenza artificiale (Claude). I dati possono essere trattati fuori dall\'Unione Europea. Non scrivere nomi o dati dei tuoi clienti o di altre persone, né dati sulla salute.</p>'
++'<details><summary>Come usiamo le tue risposte, per intero</summary>'
++'<p>Dati: nome e azienda, le risposte, i recapiti che ci lasci e l\'indirizzo da cui ci scrivi (ci arriva con la mail). Il modulo non salva nulla e non usa cookie né statistiche: la pagina è ospitata su GitHub, che può registrare l\'indirizzo IP come servizio tecnico.</p>'
++'<p>Scopo: preparare l\'incontro e un\'eventuale offerta, e capire se il servizio fa al caso tuo. Non facciamo decisioni automatiche e non vendiamo i dati.</p>'
++'<p>Chi li vede: noi tre e i servizi che usiamo (posta, Claude, GitHub). Puoi chiederci di vedere, correggere o cancellare quello che ci hai mandato, scrivendo a '+EMAIL+'. Puoi anche rivolgerti al Garante per la protezione dei dati personali.</p>'
++'<p>Non sei obbligato a darci i dati: senza, non possiamo preparare l\'incontro su misura.</p></details></div>'
++'<label class="chk"><input type="checkbox" id="ok"'+(started?" checked":"")+'><span>Ho letto come usiamo le mie risposte</span></label><div class="err" id="err" role="alert"></div>'
++'<div class="nav"><button class="btn p" id="next">Comincia</button></div>';
+} else {
+if(first)html+='<p class="intro" style="margin-top:22px">'+esc(BINTRO[s.blk]||"")+'</p>';
+if(T==="anag"){
+html+='<h2 id="t" tabindex="-1">Come ti <em>chiami</em>?</h2><label class="f" for="nome">Nome e cognome</label><input type="text" id="nome" autocomplete="name" value="'+esc(A.nome||"")+'"><label class="f" for="az">Nome dell\'azienda</label><input type="text" id="az" autocomplete="organization" value="'+esc(A.az||"")+'"><div class="err" id="err" role="alert"></div>';
+} else if(T==="single"||T==="multi"){
+var multi=T==="multi", cls=multi?"":"r";
+html+='<fieldset><legend id="t" tabindex="-1">'+esc(s.title)+'</legend>'+(s.hint?'<p class="hint">'+esc(s.hint)+'</p>':"")+'<div class="opts">';
+s.opts.forEach(function(o,i){var ch=multi?has(s.key,o):A[s.key]===o;
+html+='<label class="opt '+cls+'"><input type="'+(multi?"checkbox":"radio")+'" name="'+s.key+'" value="'+i+'"'+(ch?" checked":"")+'><span>'+esc(o)+'</span></label>'});
+if(s.altro){var ca=!!A[s.key+"_altro_on"];html+='<label class="opt"><input type="checkbox" id="altroc"'+(ca?" checked":"")+'><span>Altro (scrivi tu)</span></label>';}
+html+='</div>';
+if(s.altro)html+='<input class="altro" type="text" id="altrot" aria-label="Altro, scrivi tu" placeholder="Scrivi qui, senza nomi di persone" value="'+esc(A[s.key+"_altro"]||"")+'"'+(A[s.key+"_altro_on"]?"":" hidden")+'>';
+html+='</fieldset>';
+} else if(T==="text"){
+html+='<h2 id="t" tabindex="-1">'+esc(s.title)+'</h2><p class="hint">'+esc(s.hint||"")+'</p>'+(s.line?'<input type="text" id="tx" aria-label="'+esc(s.title)+'" value="'+esc(A[s.key]||"")+'">':'<textarea id="tx" aria-label="'+esc(s.title)+'">'+esc(A[s.key]||"")+'</textarea>');
+} else if(T==="contatto"){
+html+='<h2 id="t" tabindex="-1">Come vuoi che ci mettiamo in <em>contatto</em>?</h2><fieldset><legend class="hint" style="font-weight:400;font-size:14px">Scegli tu.</legend><div class="opts">'
++['Chiamami','Scrivetemi'].map(function(o){return '<label class="opt r"><input type="radio" name="cont" value="'+o+'"'+(A.cont===o?" checked":"")+'><span>'+o+'</span></label>'}).join("")+'</div></fieldset>'
++'<div id="cf"></div><div class="err" id="err" role="alert"></div>';
+} else if(T==="invio"){
+html+='<h2 id="t" tabindex="-1">Ci siamo. Ora <em>mandacele</em>.</h2><p class="intro">Controlla il riepilogo, poi premi il tasto. Si apre la tua mail con le risposte già scritte: devi solo premere Invia.</p><pre id="riep"></pre>'
++'<div class="stack"><a class="btn p" id="mail" href="#">Apri la mail e invia</a><button class="btn" id="copy" type="button">Copia risposte</button></div>'
++'<p class="note" id="cmsg" aria-live="polite">Se la mail non si apre, premi "Copia risposte" e incollale in una mail a <b>'+EMAIL+'</b>.</p>'
++'<div id="fatto"></div><div class="nav"><button class="btn back" id="prev">Indietro</button></div>';
+} else if(T==="fine"){
+var tel=A.cont==="Chiamami", noc=has("pc","No"), nop=has("ia","No, non posso: regole della mia azienda o dei miei clienti");
+html+='<h2 id="t" tabindex="-1">Grazie. Ci <em>sentiamo</em> presto.</h2><ol class="pass"><li>'+(nop?"Prima ti chiamiamo per capire insieme cosa è possibile.":(tel?"Ti chiamiamo per metterci d'accordo sull'incontro.":"Ti scriviamo per metterci d'accordo sull'incontro."))+'</li><li>Veniamo da te: circa un\'ora, '+(noc?"con il tuo telefono.":"davanti al tuo computer.")+'</li><li>Poi ti mandiamo l\'offerta, di norma tra 5 e 10 giorni lavorativi dopo l\'incontro.</li></ol><p class="intro"><b>Da preparare:</b> un esempio vero di lavoro recente, per esempio un\'offerta o una mail.</p><p class="note">Questa è una prova: se qualcosa non ti è tornato, diccelo, è proprio quello che ci serve.</p>';
+}
+if(T!=="invio"&&T!=="fine"){
+html+='<div class="nav">'+(cur>1?'<button class="btn back" id="prev">Indietro</button>':"")+'<button class="btn p" id="next">Avanti</button></div>';
+}
+}
+app.innerHTML=html;
+bind(s);
+var t=document.getElementById("t");if(t&&started){t.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function bind(s){
+var next=document.getElementById("next"),prev=document.getElementById("prev"),err=document.getElementById("err");
+if(prev)prev.onclick=function(){cur=Math.max(0,cur-1);render()};
+function go(){cur++;render()}
+var T=s.type;
+if(T==="intro"){next.onclick=function(){if(!document.getElementById("ok").checked){err.textContent="Per cominciare spunta la casella.";return}started=true;go()}}
+else if(T==="anag"){next.onclick=function(){A.nome=document.getElementById("nome").value.trim();A.az=document.getElementById("az").value.trim();if(!A.nome){err.textContent="Ci serve almeno il tuo nome.";return}go()}}
+else if(T==="single"||T==="multi"){
+var ins=[].slice.call(app.querySelectorAll('input[name="'+s.key+'"]'));
+ins.forEach(function(inp){inp.onchange=function(){
+if(T==="single"){A[s.key]=s.opts[+inp.value]}else{A[s.key]=ins.filter(function(x){return x.checked}).map(function(x){return s.opts[+x.value]})}}});
+var ac=document.getElementById("altroc"),at=document.getElementById("altrot");
+if(ac){ac.onchange=function(){A[s.key+"_altro_on"]=ac.checked;at.hidden=!ac.checked;if(ac.checked)at.focus()};at.oninput=function(){A[s.key+"_altro"]=at.value}}
+next.onclick=function(){if(T==="single"&&s.carta&&false){}go()};
+}
+else if(T==="text"){var tx=document.getElementById("tx");tx.oninput=function(){A[s.key]=tx.value};next.onclick=go}
+else if(T==="contatto"){
+var cf=document.getElementById("cf");
+function showc(){var h="";
+if(A.cont==="Chiamami"){h+='<label class="f" for="tel">Il tuo numero di telefono</label><input type="tel" id="tel" inputmode="tel" autocomplete="tel" value="'+esc(A.tel||"")+'"><fieldset style="margin-top:18px"><legend style="font-size:16px">Quando preferisci?</legend><div class="opts">'+["Mattina","Pomeriggio","Sera","Indifferente"].map(function(o){return '<label class="opt r"><input type="radio" name="quando" value="'+o+'"'+(A.quando===o?" checked":"")+'><span>'+o+'</span></label>'}).join("")+'</div></fieldset>'}
+if(A.cont==="Scrivetemi"){h+='<label class="f" for="mail2">Se vuoi che ti scriviamo a un altro indirizzo, scrivilo qui</label><p class="hint" style="margin:2px 0 0">Altrimenti ti scriviamo all\'indirizzo da cui ci mandi le risposte.</p><input type="email" id="mail2" autocomplete="email" value="'+esc(A.mail2||"")+'">'}
+cf.innerHTML=h;
+var tl=document.getElementById("tel");if(tl)tl.oninput=function(){A.tel=tl.value};
+var m2=document.getElementById("mail2");if(m2)m2.oninput=function(){A.mail2=m2.value};
+[].slice.call(cf.querySelectorAll('input[name="quando"]')).forEach(function(i){i.onchange=function(){A.quando=i.value}})}
+[].slice.call(app.querySelectorAll('input[name="cont"]')).forEach(function(i){i.onchange=function(){A.cont=i.value;showc()}});
+showc();
+next.onclick=function(){if(!A.cont){err.textContent="Scegli come preferisci essere contattato.";return}if(A.cont==="Chiamami"&&!(A.tel||"").trim()&&!(A.mail2||"").trim()){err.textContent="Lasciaci il numero, oppure scegli \"Scrivetemi\".";return}go()};
+}
+else if(T==="invio"){
+var r=riepilogo();
+document.getElementById("riep").textContent=r;
+var mail=document.getElementById("mail");
+var subj="Modulo TutoriA - "+(A.az||A.nome||"risposte");
+mail.href="mailto:"+EMAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(r);
+var fatto=document.getElementById("fatto"),cm=document.getElementById("cmsg");
+function chiedi(){fatto.innerHTML='<p class="intro" style="margin-top:20px"><b>Hai premuto Invia nella mail?</b></p><button class="btn p" id="ok2" type="button">Sì, l\'ho inviata</button>';document.getElementById("ok2").onclick=function(){cur++;render()}}
+mail.onclick=function(){cm.textContent="Ora premi Invia nella mail che si è aperta. Se non si è aperta, usa \"Copia risposte\" e incollale in una mail a "+EMAIL+".";chiedi()};
+document.getElementById("copy").onclick=function(){
+function fb(){var ta=document.createElement("textarea");ta.value=r;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);cm.textContent=ok?"Copiato. Ora incollalo in una mail a "+EMAIL+" e premi Invia.":"Non sono riuscito a copiare. Seleziona il testo qui sopra e copialo a mano.";if(ok)chiedi()}
+try{navigator.clipboard.writeText(r).then(function(){cm.textContent="Copiato. Ora incollalo in una mail a "+EMAIL+" e premi Invia.";chiedi()},fb)}catch(e){fb()}};
+}
+}
+function riepilogo(){
+var out=["Modulo TutoriA (prova)","Nome: "+(A.nome||""),"Azienda: "+(A.az||"")];
+if(canale)out.push("Canale: "+canale);
+var G={};
+steps().forEach(function(s){
+if(!s.key)return;var v=A[s.key];
+if(s.altro&&A[s.key+"_altro_on"]&&A[s.key+"_altro"]){v=(Array.isArray(v)?v.slice():(v?[v]:[]));v.push("Altro: "+A[s.key+"_altro"])}
+if(v==null||v===""||(Array.isArray(v)&&!v.length))return;
+if(s.carta){(G[v]=G[v]||[]).push(s.short);return}
+out.push(s.short+": "+(Array.isArray(v)?v.join("; "):v))});
+var gk=Object.keys(G);if(gk.length){var gi=out.length;out.push("Attività:");gk.forEach(function(k){out.push(" "+k+": "+G[k].join("; "))})}
+out.push("Contatto: "+(A.cont||"-")+(A.tel?" "+A.tel:"")+(A.quando?" ("+A.quando+")":"")+(A.mail2?" mail: "+A.mail2:""));
+return out.join("\n");
+}
+render();
+</script></body></html>
